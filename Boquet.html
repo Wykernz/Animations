@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twilight Velvet Silk — 13-Sunflower Boutique 3D Bouquet</title>
+    <!-- Three.js ES Module Importmap -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0918;
+            user-select: none;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        /* --- Romantic Twilight Floating Music Player --- */
+        #music-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        #embed-popover {
+            width: 300px;
+            height: 80px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(13, 9, 28, 0.9);
+            border: 1px solid rgba(200, 182, 255, 0.24);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px) scale(0.96);
+            position: absolute;
+            bottom: 66px;
+            right: 0;
+        }
+
+        #embed-popover.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        #embed-popover iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .music-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 14px 8px 9px;
+            border-radius: 9999px;
+            background: rgba(18, 12, 36, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(247, 214, 148, 0.25);
+            box-shadow: 0 8px 28px rgba(6, 4, 16, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            color: #f5effd;
+            max-width: calc(100vw - 32px);
+        }
+
+        .play-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #f7d694 0%, #d96b98 100%);
+            color: #160f29;
+            box-shadow: 0 4px 14px rgba(217, 107, 152, 0.4);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .play-toggle-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 6px 18px rgba(247, 214, 148, 0.45);
+        }
+
+        .play-toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .track-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        .track-title {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: #fff8ea;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-artist {
+            font-size: 11px;
+            color: rgba(200, 182, 255, 0.82);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.25s ease;
+        }
+
+        .track-artist.prompt {
+            color: #f7d694;
+        }
+
+        /* Animated Soundwave Equalizer */
+        .eq-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2.5px;
+            height: 14px;
+            margin-left: 2px;
+        }
+
+        .eq-bars span {
+            width: 2.5px;
+            height: 4px;
+            border-radius: 2px;
+            background: #f7d694;
+            transition: height 0.2s ease;
+        }
+
+        .music-pill.playing .eq-bars span:nth-child(1) { animation: eqBounce 0.9s ease-in-out infinite; }
+        .music-pill.playing .eq-bars span:nth-child(2) { animation: eqBounce 0.7s ease-in-out 0.15s infinite; }
+        .music-pill.playing .eq-bars span:nth-child(3) { animation: eqBounce 1.05s ease-in-out 0.3s infinite; }
+
+        @keyframes eqBounce {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+
+        .mini-video-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 182, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #c8b6ff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .mini-video-btn:hover {
+            background: rgba(200, 182, 255, 0.18);
+            color: #fff8ea;
+        }
+
+        @media (max-width: 480px) {
+            #music-widget {
+                bottom: 14px;
+                right: 14px;
+            }
+            #embed-popover {
+                width: 260px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Full-Viewport Unobstructed 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Floating Twilight Music Player: Bruno Major - The Most Beautiful Thing -->
+    <div id="music-widget">
+        <div id="embed-popover" aria-hidden="true">
+            <iframe
+                id="spotify-embed"
+                src="https://open.spotify.com/embed/track/07koEqsKHZTlGVMC9eoEjO?utm_source=generator&theme=0"
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                loading="lazy"
+                title="Bruno Major - The Most Beautiful Thing on Spotify">
+            </iframe>
+        </div>
+
+        <!-- Direct HTML5 Audio Element (Free iTunes API stream or Local File) -->
+        <audio id="bg-audio" loop preload="auto"></audio>
+        <input id="local-audio-input" type="file" accept="audio/*" hidden>
+
+        <div id="music-pill" class="music-pill">
+            <button id="play-toggle-btn" class="play-toggle-btn" type="button" aria-label="Play The Most Beautiful Thing by Bruno Major" title="Play / Pause">
+                <!-- Play Icon -->
+                <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left: 2px;">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <!-- Pause Icon -->
+                <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                    <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+                </svg>
+            </button>
+
+            <div class="track-meta">
+                <span id="track-title" class="track-title">The Most Beautiful Thing</span>
+                <span id="track-artist" class="track-artist">Loading audio...</span>
+            </div>
+
+            <div class="eq-bars" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <!-- Load Local Audio File Button (for full offline MP3/M4A if desired) -->
+            <button id="upload-audio-btn" class="mini-video-btn" type="button" aria-label="Load local MP3 or audio file" title="Load Local MP3 / Audio File">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+            </button>
+
+            <!-- Toggle Official Spotify Embed Player -->
+            <button id="mini-video-btn" class="mini-video-btn" type="button" aria-label="Toggle Spotify Player" title="Show / Hide Spotify Player">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M8 10.5c2.6-0.8 5.6-0.6 8 0.7"/>
+                    <path d="M8.8 13.5c2.1-0.6 4.4-0.4 6.4 0.6"/>
+                    <path d="M9.6 16.2c1.5-0.4 3.2-0.3 4.6 0.4"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Free Audio Stream Integration (No YouTube Embed Restrictions)
+         * 1. Fetches the official free audio preview stream for "The Most Beautiful Thing"
+         *    by Bruno Major via Apple's public iTunes Search API (with JSONP fallback).
+         * 2. Plays natively via HTML5 <audio> with automatic start + first-interaction unlock.
+         * 3. Supports loading any local MP3/M4A/WAV file or opening the Spotify embed.
+         */
+        const bgAudio = document.getElementById('bg-audio');
+        const musicPill = document.getElementById('music-pill');
+        const playToggleBtn = document.getElementById('play-toggle-btn');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const trackTitleEl = document.getElementById('track-title');
+        const trackArtistEl = document.getElementById('track-artist');
+        const uploadAudioBtn = document.getElementById('upload-audio-btn');
+        const localAudioInput = document.getElementById('local-audio-input');
+        const miniVideoBtn = document.getElementById('mini-video-btn');
+        const embedPopover = document.getElementById('embed-popover');
+
+        let isPlaying = false;
+        let isAudioReady = false;
+        let userPaused = false;
+        let defaultArtistLabel = 'Bruno Major';
+
+        function setArtistStatus(text, isPrompt = false) {
+            trackArtistEl.textContent = text;
+            trackArtistEl.classList.toggle('prompt', isPrompt);
+        }
+
+        function updateMusicUI(playing) {
+            isPlaying = playing;
+            musicPill.classList.toggle('playing', playing);
+            iconPlay.style.display = playing ? 'none' : 'block';
+            iconPause.style.display = playing ? 'block' : 'none';
+            playToggleBtn.setAttribute('aria-label', playing ? 'Pause song' : 'Play The Most Beautiful Thing by Bruno Major');
+            if (playing) {
+                setArtistStatus(defaultArtistLabel, false);
+            }
+        }
+
+        async function tryAutoPlay() {
+            if (!isAudioReady || isPlaying || userPaused) return;
+            try {
+                bgAudio.volume = 0.85;
+                await bgAudio.play();
+                updateMusicUI(true);
+                removeUnlockListeners();
+            } catch (err) {
+                // Browser autoplay policy requires a user tap/click first
+                setArtistStatus('Tap anywhere to play', true);
+            }
+        }
+
+        function unlockAudioOnInteraction(event) {
+            if (
+                playToggleBtn.contains(event.target) ||
+                uploadAudioBtn.contains(event.target) ||
+                miniVideoBtn.contains(event.target)
+            ) return;
+            if (isPlaying || userPaused) {
+                removeUnlockListeners();
+                return;
+            }
+            if (isAudioReady) {
+                tryAutoPlay();
+            }
+        }
+
+        function removeUnlockListeners() {
+            window.removeEventListener('pointerdown', unlockAudioOnInteraction, true);
+            window.removeEventListener('touchstart', unlockAudioOnInteraction, true);
+            window.removeEventListener('keydown', unlockAudioOnInteraction, true);
+        }
+
+        window.addEventListener('pointerdown', unlockAudioOnInteraction, true);
+        window.addEventListener('touchstart', unlockAudioOnInteraction, true);
+        window.addEventListener('keydown', unlockAudioOnInteraction, true);
+
+        bgAudio.addEventListener('play', () => updateMusicUI(true));
+        bgAudio.addEventListener('pause', () => updateMusicUI(false));
+
+        // Fetch free official preview stream from Apple iTunes Search API (fetch + JSONP fallback)
+        function fetchTrackViaJSONP(url) {
+            return new Promise((resolve, reject) => {
+                const cbName = 'itunesCb_' + Date.now();
+                const script = document.createElement('script');
+                window[cbName] = (data) => {
+                    delete window[cbName];
+                    script.remove();
+                    resolve(data);
+                };
+                script.onerror = () => {
+                    delete window[cbName];
+                    script.remove();
+                    reject(new Error('JSONP request failed'));
+                };
+                script.src = url + '&callback=' + cbName;
+                document.head.appendChild(script);
+            });
+        }
+
+        async function loadFreeTrack() {
+            const apiUrl = 'https://itunes.apple.com/search?term=Bruno+Major+The+Most+Beautiful+Thing&media=music&entity=song&limit=5';
+            let data = null;
+
+            try {
+                const res = await fetch(apiUrl);
+                if (res.ok) data = await res.json();
+            } catch (e) {
+                // Fallback to JSONP if fetch is blocked
+            }
+
+            if (!data) {
+                try {
+                    data = await fetchTrackViaJSONP(apiUrl);
+                } catch (e) {
+                    console.warn('Could not fetch free preview stream:', e);
+                }
+            }
+
+            const results = data && Array.isArray(data.results) ? data.results : [];
+            const match = results.find(
+                (t) =>
+                    t.previewUrl &&
+                    /bruno major/i.test(t.artistName || '') &&
+                    /most beautiful thing/i.test(t.trackName || '')
+            ) || results.find((t) => t.previewUrl);
+
+            if (match && match.previewUrl) {
+                bgAudio.src = match.previewUrl;
+                isAudioReady = true;
+                defaultArtistLabel = 'Bruno Major';
+                setArtistStatus(defaultArtistLabel, false);
+                tryAutoPlay();
+            } else {
+                setArtistStatus('Upload MP3 or open Spotify', true);
+            }
+        }
+
+        // Play / Pause button
+        playToggleBtn.addEventListener('click', async function () {
+            if (!isAudioReady) {
+                await loadFreeTrack();
+                return;
+            }
+            if (isPlaying) {
+                userPaused = true;
+                bgAudio.pause();
+            } else {
+                userPaused = false;
+                try {
+                    await bgAudio.play();
+                    removeUnlockListeners();
+                } catch (err) {
+                    console.warn('Playback failed:', err);
+                }
+            }
+        });
+
+        // Optional Local Audio File Picker (plays full local MP3/M4A/WAV)
+        uploadAudioBtn.addEventListener('click', function () {
+            localAudioInput.click();
+        });
+
+        localAudioInput.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const objectUrl = URL.createObjectURL(file);
+            bgAudio.src = objectUrl;
+            isAudioReady = true;
+            userPaused = false;
+            const cleanName = file.name.replace(/\.[^/.]+$/, '');
+            trackTitleEl.textContent = cleanName;
+            defaultArtistLabel = 'Local Audio';
+            tryAutoPlay();
+        });
+
+        // Toggle Official Spotify Embed
+        miniVideoBtn.addEventListener('click', function () {
+            const visible = embedPopover.classList.toggle('visible');
+            embedPopover.setAttribute('aria-hidden', String(!visible));
+        });
+
+        // Initialize free stream on page load
+        loadFreeTrack();
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        /**
+         * Twilight Velvet Silk — 13-Sunflower Korean Boutique 3D Bouquet
+         * Clean, unobstructed full-viewport 3D experience locked to:
+         * - Background: Velvet Silk Waves (Twilight Theme)
+         * - Flow Speed: 2.5
+         * - Breeze Sway: 2.5
+         */
+
+        // --- Fixed Scene Parameters ---
+        const CONFIG = {
+            breeze: 2.5,
+            flowSpeed: 2.5,
+            autoRotate: true
+        };
+
+        // --- Twilight Romantic Color Palette ---
+        const TWILIGHT = {
+            skyTop: 0x0b0918,      // Deep midnight indigo
+            skyMid: 0x1d1336,      // Twilight plum
+            skyBottom: 0x2d1b4e,   // Dusky violet
+            fogHex: 0x160f29,
+            silkIndigo: 0x3b2878,  // Deep royal indigo
+            silkAmethyst: 0x9b5de5,// Luminous amethyst/violet
+            silkRose: 0xd96b98,    // Romantic dusky rose-magenta
+            silkLavender: 0xc8b6ff,// Soft moonlight lavender
+            silkGold: 0xf7d694,    // Subtle champagne-gold rim sheen
+            keyLight: 0xffe9c7,    // Warm golden key spotlight
+            fillLight: 0xc8b6ff,   // Soft moonlight ambient fill
+            rimLight: 0xb794f4,    // Cool twilight rim light
+            hemiSky: 0xd8c4ff,
+            hemiGround: 0x1b1026
+        };
+
+        // --- Three.js Core Variables ---
+        let scene, camera, renderer, controls;
+        let hemiLight, keyLight, fillLight, rimLight;
+        let bouquetGroup;
+        const flowerAssemblies = [];
+        const eucalyptusAssemblies = [];
+        const ribbonTailAssemblies = [];
+
+        // Procedural Textures
+        let petalTexture, seedDiffuseTex, seedBumpTex;
+        let burlapDiffuseTex, burlapBumpTex, blushPaperTex, bokehTexture;
+
+        // Background Elements
+        let silkGroup, silkMaterials = [];
+        let ambientMotes;
+
+        const clock = new THREE.Clock();
+        let elapsedFlow = 0;
+        let elapsedWind = 0;
+
+        // ========================================================
+        // PROCEDURAL CANVAS TEXTURES (BOTANICAL & BOUTIQUE FABRIC)
+        // ========================================================
+
+        /**
+         * Rich golden-yellow/marigold sunflower petal texture with subtle orange-gold base & veins
+         */
+        function createPetalTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 512, 0, 0);
+            grad.addColorStop(0.0, '#c25104'); // Deep warm marigold base
+            grad.addColorStop(0.18, '#eb8605'); // Rich orange-gold
+            grad.addColorStop(0.45, '#f7b706'); // Vibrant sunflower yellow
+            grad.addColorStop(0.84, '#fcd116'); // Bright golden yellow
+            grad.addColorStop(1.0, '#fef08a');  // Luminous tip
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 256, 512);
+
+            // Fine botanical longitudinal veins
+            for (let i = 0; i < 28; i++) {
+                const x = (i / 27) * 256;
+                ctx.beginPath();
+                ctx.moveTo(128 + (x - 128) * 0.22, 512);
+                ctx.quadraticCurveTo(x, 250, 128 + (x - 128) * 0.14, 0);
+                ctx.strokeStyle = i % 2 === 0 ? 'rgba(170, 68, 0, 0.16)' : 'rgba(255, 252, 210, 0.24)';
+                ctx.lineWidth = i % 3 === 0 ? 2.2 : 1.0;
+                ctx.stroke();
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        /**
+         * Procedural dark chocolate-brown sunflower seed center (diffuse + bump)
+         * with Fibonacci phyllotaxis seed pattern and fuzzy warm amber-ochre pollen rim
+         */
+        function createSeedCenterTextures() {
+            const size = 512;
+            const diffCanvas = document.createElement('canvas');
+            diffCanvas.width = size;
+            diffCanvas.height = size;
+            const dCtx = diffCanvas.getContext('2d');
+
+            const bumpCanvas = document.createElement('canvas');
+            bumpCanvas.width = size;
+            bumpCanvas.height = size;
+            const bCtx = bumpCanvas.getContext('2d');
+
+            const cx = size / 2, cy = size / 2;
+
+            // Base chocolate-espresso radial gradient
+            const dGrad = dCtx.createRadialGradient(cx, cy, 10, cx, cy, size * 0.48);
+            dGrad.addColorStop(0.0, '#1a0c05');
+            dGrad.addColorStop(0.62, '#2d1508');
+            dGrad.addColorStop(0.84, '#4a230b');
+            dGrad.addColorStop(0.95, '#9e5c14'); // Fuzzy warm amber-ochre pollen ring
+            dGrad.addColorStop(1.0, '#5c310a');
+            dCtx.fillStyle = dGrad;
+            dCtx.fillRect(0, 0, size, size);
+
+            bCtx.fillStyle = '#202020';
+            bCtx.fillRect(0, 0, size, size);
+
+            // Fibonacci phyllotaxis seeds
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const count = 950;
+            for (let i = 0; i < count; i++) {
+                const ratio = i / count;
+                const r = Math.sqrt(ratio) * (size * 0.46);
+                const theta = i * goldenAngle;
+                const x = cx + Math.cos(theta) * r;
+                const y = cy + Math.sin(theta) * r;
+                const dotR = 3.2 + ratio * 3.8;
+
+                // Diffuse dot
+                dCtx.beginPath();
+                dCtx.arc(x, y, dotR, 0, Math.PI * 2);
+                if (ratio > 0.78) {
+                    dCtx.fillStyle = ratio > 0.88 ? '#d68b1f' : '#7a3f0e';
+                } else {
+                    dCtx.fillStyle = i % 2 === 0 ? '#241106' : '#3b1c0b';
+                }
+                dCtx.fill();
+
+                // Bump dot
+                const bGrad = bCtx.createRadialGradient(x, y, 0.5, x, y, dotR);
+                bGrad.addColorStop(0, '#ffffff');
+                bGrad.addColorStop(1, '#181818');
+                bCtx.fillStyle = bGrad;
+                bCtx.beginPath();
+                bCtx.arc(x, y, dotR, 0, Math.PI * 2);
+                bCtx.fill();
+            }
+
+            const diffuse = new THREE.CanvasTexture(diffCanvas);
+            diffuse.colorSpace = THREE.SRGBColorSpace;
+            const bump = new THREE.CanvasTexture(bumpCanvas);
+            return { diffuse, bump };
+        }
+
+        /**
+         * Procedural cross-hatch woven brown burlap / jute texture (diffuse + bump)
+         * matching the rustic woven wrap in the reference photo
+         */
+        function createBurlapTextures() {
+            const size = 256;
+            const dCanvas = document.createElement('canvas');
+            dCanvas.width = size;
+            dCanvas.height = size;
+            const dCtx = dCanvas.getContext('2d');
+
+            const bCanvas = document.createElement('canvas');
+            bCanvas.width = size;
+            bCanvas.height = size;
+            const bCtx = bCanvas.getContext('2d');
+
+            // Base warm tan-brown burlap tone
+            dCtx.fillStyle = '#9c7758';
+            dCtx.fillRect(0, 0, size, size);
+            bCtx.fillStyle = '#404040';
+            bCtx.fillRect(0, 0, size, size);
+
+            const step = 8;
+            // Draw woven warp & weft fibers
+            for (let y = 0; y < size; y += step) {
+                for (let x = 0; x < size; x += step) {
+                    const isEven = ((x / step) + (y / step)) % 2 === 0;
+                    const shade = (Math.random() - 0.5) * 18;
+
+                    // Horizontal strand
+                    dCtx.fillStyle = `rgb(${164 + shade}, ${128 + shade * 0.8}, ${96 + shade * 0.6})`;
+                    dCtx.fillRect(x, y + 1, step, step - 3);
+
+                    // Vertical strand
+                    dCtx.fillStyle = `rgb(${148 + shade}, ${112 + shade * 0.8}, ${82 + shade * 0.6})`;
+                    dCtx.fillRect(x + 1, y, step - 3, step);
+
+                    // Intersecting highlight for weave
+                    if (isEven) {
+                        dCtx.fillStyle = `rgba(218, 185, 148, 0.35)`;
+                        dCtx.fillRect(x + 1, y + 1, step - 2, step - 2);
+                        bCtx.fillStyle = '#e5e5e5';
+                        bCtx.fillRect(x + 1, y + 1, step - 3, step - 3);
+                    } else {
+                        dCtx.fillStyle = `rgba(72, 48, 30, 0.28)`;
+                        dCtx.fillRect(x + 2, y + 2, step - 4, step - 4);
+                        bCtx.fillStyle = '#999999';
+                        bCtx.fillRect(x + 1, y + 1, step - 3, step - 3);
+                    }
+                }
+            }
+
+            const diffuse = new THREE.CanvasTexture(dCanvas);
+            diffuse.wrapS = diffuse.wrapT = THREE.RepeatWrapping;
+            diffuse.repeat.set(6, 6);
+            diffuse.colorSpace = THREE.SRGBColorSpace;
+
+            const bump = new THREE.CanvasTexture(bCanvas);
+            bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+            bump.repeat.set(6, 6);
+
+            return { diffuse, bump };
+        }
+
+        /**
+         * Soft matte dusty-rose / blush-pink Korean florist paper texture
+         */
+        function createBlushPaperTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#e2b5b8';
+            ctx.fillRect(0, 0, 256, 256);
+
+            for (let i = 0; i < 1600; i++) {
+                const x = Math.random() * 256;
+                const y = Math.random() * 256;
+                ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,245,246,0.12)' : 'rgba(175,115,120,0.08)';
+                ctx.fillRect(x, y, 2 + Math.random() * 4, 1);
+            }
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(2, 2);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        /**
+         * Soft circular bokeh light sprite
+         */
+        function createBokehTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+            grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+            grad.addColorStop(0.32, 'rgba(255, 250, 242, 0.72)');
+            grad.addColorStop(0.68, 'rgba(255, 238, 224, 0.16)');
+            grad.addColorStop(1.0, 'rgba(255, 238, 224, 0.0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 128, 128);
+
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // ========================================================
+        // INITIALIZATION
+        // ========================================================
+        function init() {
+            const container = document.getElementById('canvas-container');
+
+            // 1. Scene & Twilight Atmospheric Fog
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(TWILIGHT.skyTop);
+            scene.fog = new THREE.FogExp2(TWILIGHT.fogHex, 0.014);
+
+            // 2. Camera (Front-facing editorial studio framing)
+            camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 220);
+            camera.position.set(0, 2.35, 13.6);
+
+            // 3. Renderer with ACESFilmic Tone Mapping & Soft Shadows
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.08;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            container.appendChild(renderer.domElement);
+
+            // 4. Smooth OrbitControls
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.045;
+            controls.autoRotate = CONFIG.autoRotate;
+            controls.autoRotateSpeed = 0.45;
+            controls.minDistance = 5.5;
+            controls.maxDistance = 24;
+            controls.maxPolarAngle = Math.PI * 0.82;
+            controls.target.set(0, 0.85, 0);
+
+            // 5. Generate Procedural Textures
+            petalTexture = createPetalTexture();
+            const seedTex = createSeedCenterTextures();
+            seedDiffuseTex = seedTex.diffuse;
+            seedBumpTex = seedTex.bump;
+            const burlapTex = createBurlapTextures();
+            burlapDiffuseTex = burlapTex.diffuse;
+            burlapBumpTex = burlapTex.bump;
+            blushPaperTex = createBlushPaperTexture();
+            bokehTexture = createBokehTexture();
+
+            // 6. Physically Plausible Twilight + Warm Key Lighting
+            setupLighting();
+
+            // 7. Build Twilight Gradient Sky, Velvet Silk Waves & Stardust Motes
+            buildTwilightBackdrop();
+            buildVelvetSilkWaves();
+            buildAmbientMotes();
+
+            // 8. Build 13-Sunflower Boutique Bouquet
+            buildBoutique13SunflowerBouquet();
+
+            // 9. Resize Listener
+            window.addEventListener('resize', onWindowResize);
+
+            animate();
+        }
+
+        function setupLighting() {
+            hemiLight = new THREE.HemisphereLight(TWILIGHT.hemiSky, TWILIGHT.hemiGround, 0.85);
+            scene.add(hemiLight);
+
+            // Warm key spotlight illuminating golden sunflowers and burlap weave
+            keyLight = new THREE.SpotLight(TWILIGHT.keyLight, 2.8, 45, Math.PI * 0.36, 0.55, 1.0);
+            keyLight.position.set(5.5, 11.5, 10.5);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            keyLight.shadow.bias = -0.0005;
+            scene.add(keyLight);
+
+            // Gentle ambient moonlight fill
+            fillLight = new THREE.DirectionalLight(TWILIGHT.fillLight, 0.72);
+            fillLight.position.set(-8, 4, 8);
+            scene.add(fillLight);
+
+            // Soft cool twilight rim light tracing petal and paper wing edges
+            rimLight = new THREE.DirectionalLight(TWILIGHT.rimLight, 1.65);
+            rimLight.position.set(-5, 9, -9);
+            scene.add(rimLight);
+        }
+
+        // ========================================================
+        // TWILIGHT GRADIENT SKY & VELVET SILK WAVES (FIXED)
+        // ========================================================
+
+        /**
+         * Rich twilight gradient sky sphere:
+         * Deep midnight indigo (#0b0918) -> Twilight plum (#1d1336) -> Dusky violet (#2d1b4e)
+         */
+        function buildTwilightBackdrop() {
+            const skyGeom = new THREE.SphereGeometry(95, 32, 24);
+            const skyMat = new THREE.ShaderMaterial({
+                uniforms: {
+                    uTop: { value: new THREE.Color(TWILIGHT.skyTop) },
+                    uMid: { value: new THREE.Color(TWILIGHT.skyMid) },
+                    uBottom: { value: new THREE.Color(TWILIGHT.skyBottom) }
+                },
+                vertexShader: `
+                    varying vec3 vWorldPos;
+                    void main() {
+                        vec4 wp = modelMatrix * vec4(position, 1.0);
+                        vWorldPos = wp.xyz;
+                        gl_Position = projectionMatrix * viewMatrix * wp;
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 uTop;
+                    uniform vec3 uMid;
+                    uniform vec3 uBottom;
+                    varying vec3 vWorldPos;
+                    void main() {
+                        float h = normalize(vWorldPos).y * 0.5 + 0.5;
+                        vec3 col = mix(uBottom, uMid, smoothstep(0.18, 0.55, h));
+                        col = mix(col, uTop, smoothstep(0.50, 0.92, h));
+                        gl_FragColor = vec4(col, 1.0);
+                    }
+                `,
+                side: THREE.BackSide,
+                depthWrite: false
+            });
+            scene.add(new THREE.Mesh(skyGeom, skyMat));
+        }
+
+        /**
+         * Layered 3D Velvet Silk Waves driven by custom GLSL shaders
+         * Twilight palette: royal indigo, amethyst, dusky rose-magenta, moonlight lavender & champagne-gold sheen
+         */
+        function buildVelvetSilkWaves() {
+            silkGroup = new THREE.Group();
+
+            const vertexShader = `
+                uniform float uTime;
+                uniform float uPhase;
+                uniform float uAmp;
+                varying vec2 vUv;
+                varying float vElev;
+                varying vec3 vNormal;
+                varying vec3 vViewPos;
+
+                void main() {
+                    vUv = uv;
+                    vec3 pos = position;
+
+                    float w1 = sin(pos.x * 0.13 + uTime * 0.48 + uPhase) * uAmp;
+                    float w2 = cos(pos.x * 0.21 - uTime * 0.34 + pos.y * 0.24 + uPhase * 1.3) * (uAmp * 0.55);
+                    float w3 = sin((pos.x + pos.y) * 0.09 + uTime * 0.25) * (uAmp * 0.42);
+
+                    pos.z += w1 + w2 + w3;
+                    pos.y += sin(pos.x * 0.11 + uTime * 0.36 + uPhase) * 0.75;
+
+                    vElev = (w1 + w2) / (uAmp * 1.6);
+                    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                    vViewPos = -mvPosition.xyz;
+                    vNormal = normalize(normalMatrix * normal);
+
+                    gl_Position = projectionMatrix * mvPosition;
+                }
+            `;
+
+            const fragmentShader = `
+                uniform vec3 uColor1;
+                uniform vec3 uColor2;
+                uniform vec3 uColor3;
+                uniform vec3 uGold;
+                uniform float uOpacity;
+                varying vec2 vUv;
+                varying float vElev;
+                varying vec3 vNormal;
+                varying vec3 vViewPos;
+
+                void main() {
+                    float mix1 = smoothstep(0.0, 1.0, vUv.x + vElev * 0.24);
+                    vec3 col = mix(uColor1, uColor2, mix1);
+                    col = mix(col, uColor3, smoothstep(0.22, 0.92, vUv.y) * 0.58 + max(0.0, vElev) * 0.25);
+
+                    // Subtle champagne-gold rim sheen along wave crests
+                    vec3 viewDir = normalize(vViewPos);
+                    float fresnel = pow(1.0 - abs(dot(normalize(vNormal), viewDir)), 1.85);
+                    float crest = smoothstep(0.15, 0.95, vElev);
+                    col += uGold * (fresnel * 0.42 + crest * 0.22);
+
+                    float edgeX = smoothstep(0.0, 0.24, vUv.x) * smoothstep(1.0, 0.76, vUv.x);
+                    float edgeY = smoothstep(0.0, 0.32, vUv.y) * smoothstep(1.0, 0.68, vUv.y);
+                    float alpha = edgeX * edgeY * uOpacity;
+
+                    gl_FragColor = vec4(col, alpha);
+                }
+            `;
+
+            const configs = [
+                { y:  1.8, z: -10.5, rotX:  0.10, rotY:  0.08, w: 46, h: 11.5, amp: 1.85, phase: 0.0, op: 0.42, c1: TWILIGHT.silkIndigo,   c2: TWILIGHT.silkAmethyst, c3: TWILIGHT.silkRose },
+                { y: -1.6, z:  -8.0, rotX: -0.15, rotY: -0.10, w: 42, h:  9.8, amp: 1.55, phase: 2.2, op: 0.36, c1: TWILIGHT.silkAmethyst, c2: TWILIGHT.silkRose,     c3: TWILIGHT.silkLavender },
+                { y:  4.2, z: -13.5, rotX:  0.18, rotY: -0.05, w: 52, h: 12.5, amp: 2.25, phase: 4.1, op: 0.32, c1: TWILIGHT.silkIndigo,   c2: TWILIGHT.silkLavender, c3: TWILIGHT.silkAmethyst },
+                { y:  0.0, z: -16.0, rotX: -0.06, rotY:  0.12, w: 56, h: 14.5, amp: 2.45, phase: 1.2, op: 0.28, c1: TWILIGHT.silkRose,     c2: TWILIGHT.silkIndigo,   c3: TWILIGHT.silkLavender }
+            ];
+
+            configs.forEach((cfg) => {
+                const geom = new THREE.PlaneGeometry(cfg.w, cfg.h, 76, 22);
+                const mat = new THREE.ShaderMaterial({
+                    vertexShader,
+                    fragmentShader,
+                    uniforms: {
+                        uTime: { value: 0 },
+                        uPhase: { value: cfg.phase },
+                        uAmp: { value: cfg.amp },
+                        uColor1: { value: new THREE.Color(cfg.c1) },
+                        uColor2: { value: new THREE.Color(cfg.c2) },
+                        uColor3: { value: new THREE.Color(cfg.c3) },
+                        uGold: { value: new THREE.Color(TWILIGHT.silkGold) },
+                        uOpacity: { value: cfg.op }
+                    },
+                    transparent: true,
+                    depthWrite: false,
+                    blending: THREE.AdditiveBlending,
+                    side: THREE.DoubleSide
+                });
+
+                const mesh = new THREE.Mesh(geom, mat);
+                mesh.position.set(0, cfg.y, cfg.z);
+                mesh.rotation.set(cfg.rotX, cfg.rotY, 0);
+                silkGroup.add(mesh);
+                silkMaterials.push(mat);
+            });
+
+            scene.add(silkGroup);
+        }
+
+        /**
+         * Subtle drifting twilight stardust & soft glowing bokeh particles
+         */
+        function buildAmbientMotes() {
+            const count = 220;
+            const geom = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            const speeds = new Float32Array(count);
+
+            const cLav = new THREE.Color(TWILIGHT.silkLavender);
+            const cRose = new THREE.Color(TWILIGHT.silkRose);
+            const cGold = new THREE.Color(TWILIGHT.silkGold);
+
+            for (let i = 0; i < count; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 26;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 16 + 1.0;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 22 - 2.0;
+                speeds[i] = 0.14 + Math.random() * 0.30;
+
+                const pick = i % 3 === 0 ? cGold : (i % 2 === 0 ? cLav : cRose);
+                colors[i * 3] = pick.r;
+                colors[i * 3 + 1] = pick.g;
+                colors[i * 3 + 2] = pick.b;
+            }
+            geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geom.userData = { speeds };
+
+            const mat = new THREE.PointsMaterial({
+                size: 0.42,
+                map: bokehTexture,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.62,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            ambientMotes = new THREE.Points(geom, mat);
+            scene.add(ambientMotes);
+        }
+
+        // ========================================================
+        // 13-SUNFLOWER KOREAN BOUTIQUE BOUQUET
+        // ========================================================
+
+        /**
+         * Sculpted realistic sunflower petal geometry with cup, ridge, and natural tip curl
+         */
+        function createSculptedPetalGeometry(length = 1.18, width = 0.33) {
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.bezierCurveTo(width * 0.75, length * 0.22, width * 0.65, length * 0.72, 0, length);
+            shape.bezierCurveTo(-width * 0.65, length * 0.72, -width * 0.75, length * 0.22, 0, 0);
+
+            const geom = new THREE.ShapeGeometry(shape, 10);
+            const pos = geom.attributes.position;
+            const uvs = geom.attributes.uv;
+
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i);
+                const y = pos.getY(i);
+                const t = THREE.MathUtils.clamp(y / length, 0, 1);
+
+                uvs.setXY(i, (x / width) * 0.5 + 0.5, t);
+
+                // Natural forward cup + delicate longitudinal ridge + gentle tip curl
+                const cupZ = Math.sin(t * Math.PI) * 0.14 - Math.pow(t, 2.3) * 0.26;
+                const ridgeZ = Math.abs(x) * 0.16;
+                pos.setZ(i, cupZ + ridgeZ);
+            }
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        function createSepalGeometry() {
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.quadraticCurveTo(0.16, 0.25, 0, 0.56);
+            shape.quadraticCurveTo(-0.16, 0.25, 0, 0);
+            const geom = new THREE.ShapeGeometry(shape, 6);
+            const pos = geom.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                pos.setZ(i, -Math.pow(pos.getY(i) / 0.56, 2) * 0.12);
+            }
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        /**
+         * Creates a realistic sunflower head with textured Fibonacci seed center,
+         * 3 staggered golden petal layers, and green calyx sepals.
+         */
+        function createSunflowerHead(scale, assets, seedOffset) {
+            const head = new THREE.Group();
+            head.scale.setScalar(scale);
+
+            // 1. Textured chocolate-brown seed center disk (diffuse + bump)
+            const centerMesh = new THREE.Mesh(assets.centerGeom, assets.centerMat);
+            centerMesh.scale.set(1, 1, 0.36);
+            centerMesh.castShadow = true;
+            centerMesh.receiveShadow = true;
+            head.add(centerMesh);
+
+            // 2. Subtle 3D Fibonacci micro-floret rim for tactile velvet realism
+            const floretCount = 96;
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const inst = new THREE.InstancedMesh(assets.floretGeom, assets.floretMat, floretCount);
+            const dummy = new THREE.Object3D();
+            const cDark = new THREE.Color(0x2a1207);
+            const cAmber = new THREE.Color(0xc27215);
+
+            for (let i = 0; i < floretCount; i++) {
+                const ratio = 0.55 + (i / floretCount) * 0.45;
+                const r = 0.76 * Math.sqrt(ratio);
+                const theta = i * goldenAngle + seedOffset;
+                const z = Math.cos((r / 0.82) * 1.1) * 0.29;
+                dummy.position.set(r * Math.cos(theta), r * Math.sin(theta), z);
+                dummy.scale.setScalar(0.75 + (i % 3) * 0.18);
+                dummy.updateMatrix();
+                inst.setMatrixAt(i, dummy.matrix);
+                inst.setColorAt(i, cDark.clone().lerp(cAmber, (ratio - 0.55) / 0.45));
+            }
+            inst.instanceMatrix.needsUpdate = true;
+            if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+            head.add(inst);
+
+            // 3. Staggered Concentric Petal Layers (3 lush tiers)
+            const layers = [
+                { count: 18, geom: assets.petalOuter, mat: assets.petalMatOuter, r: 0.70, z: -0.02, tilt: 0.24, offset: 0 },
+                { count: 16, geom: assets.petalMid,   mat: assets.petalMatMid,   r: 0.68, z: 0.04,  tilt: 0.12, offset: Math.PI / 16 },
+                { count: 14, geom: assets.petalInner, mat: assets.petalMatInner, r: 0.65, z: 0.09,  tilt: 0.02, offset: Math.PI / 14 }
+            ];
+
+            layers.forEach((layer, lIdx) => {
+                for (let i = 0; i < layer.count; i++) {
+                    const angle = (i / layer.count) * Math.PI * 2 + layer.offset + seedOffset * 0.2;
+                    const petal = new THREE.Mesh(layer.geom, layer.mat);
+                    petal.position.set(Math.cos(angle) * layer.r, Math.sin(angle) * layer.r, layer.z);
+                    petal.rotation.z = angle - Math.PI / 2;
+                    const jitter = Math.sin(i * 3.9 + seedOffset + lIdx) * 0.06;
+                    petal.rotation.x = layer.tilt + jitter;
+                    petal.rotation.y = Math.cos(i * 2.1 + seedOffset) * 0.05;
+                    petal.castShadow = true;
+                    head.add(petal);
+                }
+            });
+
+            // 4. Green Calyx & Pointed Sepals
+            const calyx = new THREE.Mesh(assets.calyxGeom, assets.calyxMat);
+            calyx.position.z = -0.20;
+            head.add(calyx);
+
+            for (let i = 0; i < 12; i++) {
+                const angle = (i / 12) * Math.PI * 2;
+                const sepal = new THREE.Mesh(assets.sepalGeom, assets.calyxMat);
+                sepal.position.set(Math.cos(angle) * 0.58, Math.sin(angle) * 0.58, -0.12);
+                sepal.rotation.z = angle - Math.PI / 2;
+                sepal.rotation.x = 0.55;
+                head.add(sepal);
+            }
+
+            return head;
+        }
+
+        /**
+         * Builds the complete 13-sunflower Korean boutique bouquet:
+         * - 13 Sunflowers in a forward-angled florist dome
+         * - Silver-dollar eucalyptus sprigs & white statice/baby's breath clusters
+         * - Inner blush-pink Korean paper halo
+         * - Outer woven brown burlap wings, ruffled collar, and standing base
+         * - Mustard-gold satin ribbon bow with hanging tails
+         */
+        function buildBoutique13SunflowerBouquet() {
+            bouquetGroup = new THREE.Group();
+            bouquetGroup.position.y = -0.55;
+
+            // Shared Sunflower Assets
+            const centerGeom = new THREE.SphereGeometry(0.80, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.52);
+            centerGeom.rotateX(Math.PI / 2);
+
+            const calyxGeom = new THREE.ConeGeometry(0.82, 0.48, 16);
+            calyxGeom.rotateX(-Math.PI / 2);
+
+            const assets = {
+                centerGeom,
+                centerMat: new THREE.MeshStandardMaterial({
+                    map: seedDiffuseTex,
+                    bumpMap: seedBumpTex,
+                    bumpScale: 0.055,
+                    roughness: 0.92,
+                    metalness: 0.03
+                }),
+                floretGeom: new THREE.DodecahedronGeometry(0.048, 0),
+                floretMat: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }),
+                petalOuter: createSculptedPetalGeometry(1.18, 0.34),
+                petalMid: createSculptedPetalGeometry(1.06, 0.31),
+                petalInner: createSculptedPetalGeometry(0.92, 0.26),
+                petalMatOuter: new THREE.MeshStandardMaterial({
+                    map: petalTexture,
+                    color: 0xffd573,
+                    roughness: 0.48,
+                    metalness: 0.03,
+                    side: THREE.DoubleSide
+                }),
+                petalMatMid: new THREE.MeshStandardMaterial({
+                    map: petalTexture,
+                    color: 0xffe282,
+                    roughness: 0.44,
+                    metalness: 0.03,
+                    side: THREE.DoubleSide
+                }),
+                petalMatInner: new THREE.MeshStandardMaterial({
+                    map: petalTexture,
+                    color: 0xfff09e,
+                    roughness: 0.40,
+                    metalness: 0.03,
+                    side: THREE.DoubleSide
+                }),
+                calyxGeom,
+                calyxMat: new THREE.MeshStandardMaterial({ color: 0x325e2a, roughness: 0.8, side: THREE.DoubleSide }),
+                sepalGeom: createSepalGeometry()
+            };
+
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x2f5c28, roughness: 0.82 });
+
+            // --- 13 Sunflowers arranged in a lush, slightly forward-angled florist dome ---
+            // (1 centerpiece + 5 inner ring + 7 outer staggered ring = 13 blooms)
+            const specs = [
+                // 1 Centerpiece
+                { pos: [0.0,  2.55, 0.95], scale: 0.84, look: [0.0,  3.1, 4.6] },
+
+                // 5 Inner Ring
+                { pos: [-1.18, 3.15, 0.35], scale: 0.78, look: [-2.4, 4.4, 3.6] },
+                { pos: [ 1.15, 3.10, 0.35], scale: 0.78, look: [ 2.4, 4.3, 3.6] },
+                { pos: [ 0.05, 3.65,-0.25], scale: 0.76, look: [ 0.1, 5.4, 2.8] },
+                { pos: [-1.10, 1.55, 1.18], scale: 0.82, look: [-2.2, 1.5, 4.8] },
+                { pos: [ 1.08, 1.52, 1.15], scale: 0.82, look: [ 2.2, 1.5, 4.8] },
+
+                // 7 Outer Staggered Ring
+                { pos: [-2.12, 2.45, 0.25], scale: 0.74, look: [-4.4, 3.0, 2.8] },
+                { pos: [ 2.10, 2.40, 0.25], scale: 0.74, look: [ 4.4, 3.0, 2.8] },
+                { pos: [-1.85, 1.05, 0.65], scale: 0.72, look: [-4.0, 0.6, 3.2] },
+                { pos: [ 1.85, 1.02, 0.65], scale: 0.72, look: [ 4.0, 0.6, 3.2] },
+                { pos: [ 0.0,  0.88, 1.48], scale: 0.76, look: [ 0.0, 0.3, 5.0] },
+                { pos: [-1.15, 3.45,-0.82], scale: 0.72, look: [-2.5, 5.2, 0.8] },
+                { pos: [ 1.15, 3.42,-0.82], scale: 0.72, look: [ 2.5, 5.2, 0.8] }
+            ];
+
+            const waistY = -1.35;
+            specs.forEach((s, idx) => {
+                const pivot = new THREE.Group();
+                const top = new THREE.Vector3(...s.pos);
+
+                // Curved green stem gathering into the cinched waist
+                const curve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(top.x * 0.12, waistY - 0.6, top.z * 0.12),
+                    new THREE.Vector3(top.x * 0.22, waistY, top.z * 0.22),
+                    new THREE.Vector3(top.x * 0.62, (waistY + top.y) * 0.5, top.z * 0.62),
+                    top
+                ]);
+                const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.068, 7, false), stemMat);
+                pivot.add(stem);
+
+                // Sunflower Head
+                const head = createSunflowerHead(s.scale, assets, idx * 1.41);
+                head.position.copy(top);
+                head.lookAt(new THREE.Vector3(...s.look));
+                pivot.add(head);
+
+                bouquetGroup.add(pivot);
+                flowerAssemblies.push({
+                    pivot,
+                    phase: idx * 0.72,
+                    amp: 0.015 + (idx % 3) * 0.004
+                });
+            });
+
+            // --- Foliage & White Filler Flowers ---
+            buildEucalyptusAndWhiteFillers();
+
+            // --- Multi-Layered Boutique Wrapping (Blush Pink + Woven Burlap + Mustard Ribbon) ---
+            buildKoreanBoutiqueWrap();
+
+            scene.add(bouquetGroup);
+        }
+
+        /**
+         * Baby Blue / Silver-Dollar Eucalyptus Sprigs & Creamy White Statice / Baby's Breath
+         */
+        function buildEucalyptusAndWhiteFillers() {
+            // 1. Silver-Dollar Eucalyptus Sprigs (tall top + left/right flares matching reference)
+            const eucLeafMat = new THREE.MeshStandardMaterial({
+                color: 0x55776b, // Matte dusty blue-green / sage
+                roughness: 0.78,
+                metalness: 0.02,
+                side: THREE.DoubleSide
+            });
+            const eucStemMat = new THREE.MeshStandardMaterial({ color: 0x3e594f, roughness: 0.85 });
+            const eucLeafGeom = new THREE.CircleGeometry(0.19, 12);
+            eucLeafGeom.scale(0.88, 1.08, 1);
+
+            const sprigConfigs = [
+                // Tall central eucalyptus stems peeking above the top
+                { top: [-0.25, 5.25, -0.65], mid: [-0.15, 3.0, -0.45], count: 8 },
+                { top: [ 0.35, 4.95, -0.75], mid: [ 0.25, 2.9, -0.50], count: 7 },
+                { top: [ 1.35, 4.55, -0.55], mid: [ 0.85, 2.7, -0.35], count: 7 },
+                // Left & Right flaring sprigs
+                { top: [-2.85, 3.65,  0.05], mid: [-1.55, 2.0,  0.15], count: 7 },
+                { top: [ 2.95, 3.45,  0.05], mid: [ 1.60, 1.9,  0.15], count: 7 },
+                { top: [-2.65, 2.05,  0.55], mid: [-1.35, 1.2,  0.45], count: 6 },
+                { top: [ 2.65, 1.95,  0.55], mid: [ 1.35, 1.2,  0.45], count: 6 },
+                // Soft sage foliage tucked at lower front center
+                { top: [-0.20, 1.55,  1.65], mid: [-0.10, 0.5,  1.15], count: 5 }
+            ];
+
+            sprigConfigs.forEach((cfg, sIdx) => {
+                const sprig = new THREE.Group();
+                const curve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(cfg.mid[0] * 0.25, -1.2, cfg.mid[2] * 0.25),
+                    new THREE.Vector3(...cfg.mid),
+                    new THREE.Vector3(...cfg.top)
+                ]);
+                const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.022, 6, false), eucStemMat);
+                sprig.add(stem);
+
+                for (let k = 0; k < cfg.count; k++) {
+                    const t = 0.42 + (k / cfg.count) * 0.56;
+                    const pt = curve.getPoint(t);
+                    const scale = 1.05 - (k / cfg.count) * 0.42;
+                    [-1, 1].forEach((side) => {
+                        const leaf = new THREE.Mesh(eucLeafGeom, eucLeafMat);
+                        leaf.position.copy(pt);
+                        leaf.position.x += side * 0.14 * scale;
+                        leaf.position.z += 0.04;
+                        leaf.rotation.set(0.35 + k * 0.05, side * 0.45, side * 0.35);
+                        leaf.scale.setScalar(scale);
+                        sprig.add(leaf);
+                    });
+                }
+
+                bouquetGroup.add(sprig);
+                eucalyptusAssemblies.push({ pivot: sprig, phase: sIdx * 0.95, amp: 0.026 });
+            });
+
+            // 2. Dense Cloud-like White Statice / Baby's Breath Clusters tucked between sunflowers
+            const whiteMat = new THREE.MeshStandardMaterial({
+                color: 0xfffdf8,
+                roughness: 0.65,
+                metalness: 0.02
+            });
+            const budGeom = new THREE.DodecahedronGeometry(0.075, 0);
+
+            const clusterPositions = [
+                [-0.65, 2.85, 0.72], [ 0.65, 2.75, 0.70],
+                [-1.75, 1.95, 0.95], [ 1.72, 1.88, 0.92],
+                [-0.62, 1.92, 1.32], [ 0.60, 1.85, 1.30],
+                [-2.25, 1.38, 0.85], [ 2.20, 1.35, 0.82],
+                [-0.55, 1.10, 1.55], [ 0.55, 1.08, 1.52],
+                [ 0.0,  3.25, 0.35], [-1.35, 2.65, 0.65], [ 1.35, 2.60, 0.65]
+            ];
+
+            clusterPositions.forEach((p, cIdx) => {
+                const cluster = new THREE.Group();
+                cluster.position.set(...p);
+                for (let b = 0; b < 14; b++) {
+                    const bud = new THREE.Mesh(budGeom, whiteMat);
+                    bud.position.set(
+                        (Math.random() - 0.5) * 0.52,
+                        (Math.random() - 0.5) * 0.42,
+                        (Math.random() - 0.5) * 0.42
+                    );
+                    bud.scale.setScalar(0.65 + Math.random() * 0.6);
+                    cluster.add(bud);
+                }
+                bouquetGroup.add(cluster);
+                eucalyptusAssemblies.push({ pivot: cluster, phase: cIdx * 0.65, amp: 0.016 });
+            });
+        }
+
+        /**
+         * Creates a tapered, softly curved florist paper/burlap wing sheet
+         */
+        function createWingSheetGeometry(topW, bottomW, height, curveDepth = 0.25) {
+            const geom = new THREE.PlaneGeometry(1, height, 12, 14);
+            const pos = geom.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i); // -0.5 to 0.5
+                const y = pos.getY(i); // -height/2 to height/2
+                const t = (y + height / 2) / height; // 0 at bottom, 1 at top
+                const w = THREE.MathUtils.lerp(bottomW, topW, Math.pow(t, 0.85));
+                pos.setX(i, x * w);
+                // Gentle cup curvature so sheets cradle the bouquet naturally
+                const z = Math.pow(x * 2, 2) * curveDepth * t;
+                pos.setZ(i, z);
+            }
+            geom.translate(0, height / 2, 0);
+            geom.computeVertexNormals();
+            return geom;
+        }
+
+        /**
+         * Multi-Layered Korean Boutique Wrapping:
+         * 1. Inner Blush-Pink Paper Halo
+         * 2. Outer Woven Brown Burlap Tall Angular Wings
+         * 3. Sculpted Ruffled/Pleated Burlap Front Collar
+         * 4. Sturdy Gathered Burlap Standing Base
+         * 5. Mustard-Gold Satin Ribbon Bow & Hanging Tails
+         */
+        function buildKoreanBoutiqueWrap() {
+            const blushMat = new THREE.MeshStandardMaterial({
+                map: blushPaperTex,
+                color: 0xe8bec0, // Soft matte dusty-rose / blush pink
+                roughness: 0.86,
+                metalness: 0.01,
+                side: THREE.DoubleSide
+            });
+
+            const burlapMat = new THREE.MeshStandardMaterial({
+                map: burlapDiffuseTex,
+                bumpMap: burlapBumpTex,
+                bumpScale: 0.045,
+                color: 0xb89372, // Warm tan-brown woven burlap
+                roughness: 0.92,
+                metalness: 0.02,
+                side: THREE.DoubleSide
+            });
+
+            // --- 1. Inner Blush-Pink Paper Halo ---
+            const pinkWingConfigs = [
+                { rotZ:  0.18, rotY:  0.10, rotX: -0.22, z: -0.95, wT: 3.1, h: 5.2 },
+                { rotZ: -0.20, rotY: -0.10, rotX: -0.22, z: -0.95, wT: 3.1, h: 5.1 },
+                { rotZ:  0.52, rotY:  0.32, rotX: -0.10, z: -0.45, wT: 2.8, h: 4.5 },
+                { rotZ: -0.52, rotY: -0.32, rotX: -0.10, z: -0.45, wT: 2.8, h: 4.5 },
+                // Soft pink front cradle fold
+                { rotZ:  0.0,  rotY:  0.0,  rotX:  0.26, z:  0.55, wT: 3.4, h: 2.3 }
+            ];
+
+            pinkWingConfigs.forEach((cfg) => {
+                const geom = createWingSheetGeometry(cfg.wT, 0.85, cfg.h, 0.35);
+                const mesh = new THREE.Mesh(geom, blushMat);
+                mesh.position.set(0, -1.25, cfg.z);
+                mesh.rotation.set(cfg.rotX, cfg.rotY, cfg.rotZ);
+                mesh.receiveShadow = true;
+                bouquetGroup.add(mesh);
+            });
+
+            // --- 2. Outer Woven Brown Burlap Tall Angular Wings ---
+            const burlapWingConfigs = [
+                // Tallest top-left & top-right angular wings framing the bouquet
+                { rotZ:  0.24, rotY:  0.12, rotX: -0.26, z: -1.35, wT: 3.3, h: 6.1 },
+                { rotZ: -0.28, rotY: -0.14, rotX: -0.26, z: -1.32, wT: 3.3, h: 5.8 },
+                // Wide side angular wings
+                { rotZ:  0.66, rotY:  0.34, rotX: -0.12, z: -0.82, wT: 3.0, h: 5.1 },
+                { rotZ: -0.66, rotY: -0.34, rotX: -0.12, z: -0.82, wT: 3.0, h: 5.1 },
+                // Back support wrap
+                { rotZ:  0.0,  rotY:  0.0,  rotX: -0.30, z: -1.45, wT: 3.6, h: 5.4 }
+            ];
+
+            burlapWingConfigs.forEach((cfg) => {
+                const geom = createWingSheetGeometry(cfg.wT, 0.95, cfg.h, 0.32);
+                const mesh = new THREE.Mesh(geom, burlapMat);
+                mesh.position.set(0, -1.45, cfg.z);
+                mesh.rotation.set(cfg.rotX, cfg.rotY, cfg.rotZ);
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                bouquetGroup.add(mesh);
+            });
+
+            // --- 3. Sculpted Ruffled / Pleated Burlap Collar Layers around Front Waist ---
+            for (let layer = 0; layer < 2; layer++) {
+                const collarGeom = new THREE.CylinderGeometry(
+                    2.55 - layer * 0.25,
+                    0.78,
+                    1.25,
+                    48,
+                    8,
+                    true,
+                    -Math.PI * 0.65,
+                    Math.PI * 1.3
+                );
+                const pos = collarGeom.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const x = pos.getX(i);
+                    const y = pos.getY(i);
+                    const z = pos.getZ(i);
+                    const angle = Math.atan2(x, z);
+                    const t = (y + 0.625) / 1.25; // 0 bottom, 1 top
+                    // Organic ruffled pleats flaring outward
+                    const ruffle = Math.sin(angle * 7 + layer * 1.8) * 0.24 * t;
+                    const flare = t * 0.35;
+                    pos.setX(i, x + Math.sin(angle) * (ruffle + flare));
+                    pos.setZ(i, z + Math.cos(angle) * (ruffle + flare));
+                }
+                collarGeom.computeVertexNormals();
+                const collar = new THREE.Mesh(collarGeom, burlapMat);
+                collar.position.set(0, -0.95 - layer * 0.38, 0.18);
+                collar.rotation.x = 0.18;
+                collar.castShadow = true;
+                collar.receiveShadow = true;
+                bouquetGroup.add(collar);
+            }
+
+            // --- 4. Sturdy Gathered Brown Burlap Standing Base ---
+            const baseGeom = new THREE.CylinderGeometry(0.76, 1.18, 2.25, 32, 10, false);
+            const bPos = baseGeom.attributes.position;
+            for (let i = 0; i < bPos.count; i++) {
+                const x = bPos.getX(i);
+                const y = bPos.getY(i);
+                const z = bPos.getZ(i);
+                const angle = Math.atan2(x, z);
+                // Subtle gathered cloth folds along the standing base
+                const fold = Math.sin(angle * 6) * 0.065 * (1 - (y + 1.125) / 2.25);
+                bPos.setX(i, x + Math.sin(angle) * fold);
+                bPos.setZ(i, z + Math.cos(angle) * fold);
+            }
+            baseGeom.computeVertexNormals();
+            const standingBase = new THREE.Mesh(baseGeom, burlapMat);
+            standingBase.position.set(0, -2.55, 0.05);
+            standingBase.castShadow = true;
+            standingBase.receiveShadow = true;
+            bouquetGroup.add(standingBase);
+
+            // --- 5. Mustard-Gold Satin Ribbon Tied Around Cinched Waist ---
+            const ribbonMat = new THREE.MeshStandardMaterial({
+                color: 0xd49b1a, // Warm golden-mustard satin
+                roughness: 0.26,
+                metalness: 0.24,
+                side: THREE.DoubleSide
+            });
+
+            const waistBand = new THREE.Mesh(new THREE.TorusGeometry(0.80, 0.095, 14, 36), ribbonMat);
+            waistBand.rotation.x = Math.PI / 2;
+            waistBand.position.set(0, -1.52, 0.05);
+            bouquetGroup.add(waistBand);
+
+            const bowGroup = new THREE.Group();
+            bowGroup.position.set(0, -1.52, 0.88);
+
+            // Center Satin Knot
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), ribbonMat);
+            knot.scale.set(1.15, 0.9, 0.85);
+            bowGroup.add(knot);
+
+            // Two Sculpted Satin Bow Loops
+            const loopGeom = new THREE.TorusGeometry(0.32, 0.08, 12, 24);
+            const leftLoop = new THREE.Mesh(loopGeom, ribbonMat);
+            leftLoop.position.set(-0.32, 0.04, -0.02);
+            leftLoop.rotation.set(0.18, 0.38, 0.28);
+            leftLoop.scale.set(1.2, 0.75, 0.65);
+
+            const rightLoop = new THREE.Mesh(loopGeom, ribbonMat);
+            rightLoop.position.set(0.32, 0.04, -0.02);
+            rightLoop.rotation.set(0.18, -0.38, -0.28);
+            rightLoop.scale.set(1.2, 0.75, 0.65);
+            bowGroup.add(leftLoop, rightLoop);
+
+            // Two Gracefully Curving Hanging Ribbon Tails
+            [-1, 1].forEach((side, tIdx) => {
+                const tailPivot = new THREE.Group();
+                const tailCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(side * 0.06, -0.04, 0.0),
+                    new THREE.Vector3(side * 0.24, -0.68, 0.16),
+                    new THREE.Vector3(side * 0.36, -1.42, 0.26),
+                    new THREE.Vector3(side * 0.44, -2.18, 0.34)
+                ]);
+                const tailGeom = new THREE.TubeGeometry(tailCurve, 20, 0.052, 6, false);
+                tailGeom.scale(1.85, 1, 0.28);
+                const tailMesh = new THREE.Mesh(tailGeom, ribbonMat);
+                tailPivot.add(tailMesh);
+                bowGroup.add(tailPivot);
+                ribbonTailAssemblies.push({ pivot: tailPivot, phase: tIdx * 1.4, side });
+            });
+
+            bouquetGroup.add(bowGroup);
+        }
+
+        // ========================================================
+        // ANIMATION LOOP (LOCKED FLOW SPEED = 2.5, BREEZE SWAY = 2.5)
+        // ========================================================
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = Math.min(clock.getDelta(), 0.05);
+            elapsedFlow += delta * CONFIG.flowSpeed;
+            elapsedWind += delta * CONFIG.breeze;
+
+            // 1. Update Velvet Silk Waves Shader
+            silkMaterials.forEach((mat) => {
+                mat.uniforms.uTime.value = elapsedFlow;
+            });
+
+            // 2. Drift Twilight Stardust & Bokeh Particles
+            const mPos = ambientMotes.geometry.attributes.position;
+            const mSpeeds = ambientMotes.geometry.userData.speeds;
+            for (let i = 0; i < mPos.count; i++) {
+                let y = mPos.getY(i) + delta * mSpeeds[i] * (0.35 + CONFIG.flowSpeed * 0.45);
+                if (y > 9.5) y = -6.5;
+                mPos.setY(i, y);
+            }
+            mPos.needsUpdate = true;
+            ambientMotes.rotation.y += delta * 0.018 * CONFIG.flowSpeed;
+
+            // 3. Fluid Multi-Frequency Breeze Sway (Scaled to 2.5)
+            bouquetGroup.rotation.z = Math.sin(elapsedWind * 0.55) * 0.022;
+            bouquetGroup.rotation.x = Math.cos(elapsedWind * 0.42) * 0.014;
+
+            flowerAssemblies.forEach((item) => {
+                item.pivot.rotation.z = Math.sin(elapsedWind * 1.0 + item.phase) * item.amp * 1.15;
+                item.pivot.rotation.x = Math.cos(elapsedWind * 0.78 + item.phase) * (item.amp * 0.8);
+            });
+            eucalyptusAssemblies.forEach((item) => {
+                item.pivot.rotation.z = Math.sin(elapsedWind * 1.25 + item.phase) * item.amp * 1.25;
+                item.pivot.rotation.x = Math.cos(elapsedWind * 0.95 + item.phase) * (item.amp * 0.75);
+            });
+            ribbonTailAssemblies.forEach((item) => {
+                item.pivot.rotation.z = Math.sin(elapsedWind * 1.35 + item.phase) * 0.065;
+                item.pivot.rotation.x = Math.cos(elapsedWind * 1.1 + item.phase) * 0.042;
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
