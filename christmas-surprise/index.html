@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A handcrafted luxury Christmas surprise experience — made with warmth, candlelight, and love." />
+  <title>Merry Christmas — A Little Something Special</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg" />
+
+  <!-- Refined Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <!-- Approved Animation Libraries (pinned CDNs, non-overlapping responsibilities) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tsparticles/engine@4/tsparticles.engine.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4/tsparticles.slim.bundle.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+
+  <!-- ES Module Import Map for Three.js & Anime.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "animejs": "https://cdn.jsdelivr.net/npm/animejs/+esm"
+      }
+    }
+  </script>
+</head>
+<body class="gate-active">
+  <!-- Ambient Snowfall & Golden Dust Layer (tsParticles) -->
+  <div id="snow-canvas" aria-hidden="true"></div>
+
+  <!-- Interactive Golden Sparkle Burst Layer (canvas overlay) -->
+  <canvas id="sparkle-burst-layer" aria-hidden="true"></canvas>
+
+  <!-- Subtle Heirloom Grain Overlay -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- Opening Gate Overlay (Safe Audio Unlock + Cinematic Entrance) -->
+  <div
+    id="opening-gate"
+    class="opening-gate"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="gate-title"
+  >
+    <div class="gate-frame">
+      <div class="gate-seal" aria-hidden="true">
+        <img
+          src="./assets/images/wreath-gift.jpg"
+          alt=""
+          class="gate-seal-img"
+          width="240"
+          height="135"
+        />
+      </div>
+      <h2 id="gate-title" class="gate-title">For Someone Special</h2>
+      <button
+        id="open-experience-btn"
+        class="btn btn-primary gate-btn"
+        type="button"
+      >
+        <span>Open Your Gift</span>
+        <svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Fairy-Light Garland & Hanging Ornaments -->
+  <header class="site-chrome" aria-hidden="true">
+    <div class="fairy-garland">
+      <svg class="garland-wire" viewBox="0 0 1440 72" preserveAspectRatio="none">
+        <path d="M0 10 Q180 56 360 18 T720 26 T1080 18 T1440 12" fill="none" stroke="rgba(212,180,117,0.42)" stroke-width="1.5" />
+      </svg>
+      <span class="bulb b1"></span>
+      <span class="bulb b2"></span>
+      <span class="bulb b3"></span>
+      <span class="bulb b4"></span>
+      <span class="bulb b5"></span>
+      <span class="bulb b6"></span>
+      <span class="bulb b7"></span>
+      <span class="bulb b8"></span>
+      <span class="bulb b9"></span>
+      <span class="bulb b10"></span>
+      <span class="bulb b11"></span>
+      <span class="bulb b12"></span>
+    </div>
+
+    <div class="hanging-ornament ornament-left" data-parallax="0.7">
+      <span class="ornament-cord"></span>
+      <span class="ornament-cap"></span>
+      <span class="ornament-bauble bauble-burgundy"></span>
+    </div>
+    <div class="hanging-ornament ornament-left-inner" data-parallax="0.4">
+      <span class="ornament-cord"></span>
+      <span class="ornament-cap"></span>
+      <span class="ornament-bauble bauble-gold"></span>
+    </div>
+    <div class="hanging-ornament ornament-right-inner" data-parallax="0.45">
+      <span class="ornament-cord"></span>
+      <span class="ornament-cap"></span>
+      <span class="ornament-bauble bauble-pine"></span>
+    </div>
+    <div class="hanging-ornament ornament-right" data-parallax="0.75">
+      <span class="ornament-cord"></span>
+      <span class="ornament-cap"></span>
+      <span class="ornament-bauble bauble-burgundy"></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero section" aria-labelledby="hero-headline">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badge hero-reveal">
+            <div id="lottie-bells" class="lottie-slot lottie-bells" aria-hidden="true">
+              <svg class="lottie-fallback-svg" viewBox="0 0 64 64" width="44" height="44">
+                <path d="M22 18c-6 4-7 13-9 20h18c-2-7-3-16-9-20z" fill="#D4B475" stroke="#EFE0BE" stroke-width="1.5"/>
+                <path d="M42 20c-5 4-6 11-8 18h16c-2-7-3-14-8-18z" fill="#E6CFA0" stroke="#FBF6EC" stroke-width="1.3"/>
+                <circle cx="22" cy="40" r="3" fill="#EFE0BE"/>
+                <circle cx="42" cy="40" r="2.6" fill="#EFE0BE"/>
+                <path d="M24 16c4-4 12-4 16 0" fill="none" stroke="#7A1926" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="eyebrow-text"> December 25 2026</span>
+          </div>
+
+          <h1 id="hero-headline" class="hero-headline hero-reveal">
+            Merry Christmas Babi!
+          </h1>
+
+          <p class="hero-script hero-reveal">
+            Christmas won't be the same without you I love you so much.
+          </p>
+
+          <p class="hero-intro hero-reveal">
+            Between falling snow and soft candlelight, I gathered a few quiet
+            moments, a song and a messages for you.
+          </p>
+
+          <!-- Delicate Anime.js Ribbon Line -->
+          <div class="hero-ornament-rule hero-reveal" aria-hidden="true">
+            <svg viewBox="0 0 360 28" class="filigree-svg">
+              <path class="filigree-path" d="M6 14 H142" />
+              <path class="filigree-path" d="M142 14 C156 4 168 4 180 14 C192 24 204 24 218 14" />
+              <path class="filigree-path" d="M218 14 H354" />
+              <circle cx="180" cy="14" r="3.2" fill="#D4B475" />
+            </svg>
+          </div>
+
+          <!-- Live Countdown / Holiday Date Widget -->
+          <div id="countdown-widget" class="countdown-widget hero-reveal" aria-live="polite">
+            <p id="countdown-label" class="countdown-label">Unlocks at Midnight</p>
+            <div id="countdown-grid" class="countdown-grid">
+              <div class="countdown-unit">
+                <span id="cd-days" class="cd-num">--</span>
+                <span class="cd-txt">Days</span>
+              </div>
+              <span class="cd-sep" aria-hidden="true">·</span>
+              <div class="countdown-unit">
+                <span id="cd-hours" class="cd-num">--</span>
+                <span class="cd-txt">Hours</span>
+              </div>
+              <span class="cd-sep" aria-hidden="true">·</span>
+              <div class="countdown-unit">
+                <span id="cd-mins" class="cd-num">--</span>
+                <span class="cd-txt">Mins</span>
+              </div>
+              <span class="cd-sep" aria-hidden="true">·</span>
+              <div class="countdown-unit">
+                <span id="cd-secs" class="cd-num">--</span>
+                <span class="cd-txt">Secs</span>
+              </div>
+            </div>
+            <p id="countdown-holiday-msg" class="countdown-holiday-msg" hidden>
+              Merry Christmas!
+            </p>
+          </div>
+
+          <div class="hero-actions hero-reveal">
+            <a href="#surprise" class="btn btn-primary">See Your Ampao</a>
+          </div>
+        </div>
+
+        <!-- Centerpiece 3D Tree Arch Stage -->
+        <div class="hero-stage hero-reveal" data-parallax="0.22">
+          <div class="arch-frame">
+            <div class="arch-halo" aria-hidden="true"></div>
+            <div id="tree-3d-wrap" class="tree-3d-wrap" role="img" aria-label="Stylized glowing 3D Christmas tree with warm fairy lights and ornaments">
+              <canvas id="tree-3d-canvas"></canvas>
+
+              <!-- Crisp 2D/SVG Fallback (shown if WebGL unavailable or reduced-motion active) -->
+              <svg id="tree-svg-fallback" class="tree-svg-fallback" viewBox="0 0 320 420" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pineTier" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1E523A" />
+                    <stop offset="100%" stop-color="#0D281B" />
+                  </linearGradient>
+                  <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#FFF4D2" stop-opacity="0.95" />
+                    <stop offset="55%" stop-color="#D4B475" stop-opacity="0.4" />
+                    <stop offset="100%" stop-color="#D4B475" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="160" cy="64" r="44" fill="url(#starGlow)" />
+                <polygon points="160,34 167,54 188,54 171,66 177,86 160,74 143,86 149,66 132,54 153,54" fill="#EFE0BE" />
+                <rect x="148" y="340" width="24" height="44" rx="3" fill="#4A2F20" />
+                <ellipse cx="160" cy="388" rx="64" ry="12" fill="rgba(212,180,117,0.22)" />
+                <polygon points="160,78 96,174 224,174" fill="url(#pineTier)" />
+                <polygon points="160,136 74,242 246,242" fill="url(#pineTier)" />
+                <polygon points="160,198 54,316 266,316" fill="url(#pineTier)" />
+                <polygon points="160,256 42,356 278,356" fill="url(#pineTier)" />
+                <!-- Ornaments -->
+                <circle cx="136" cy="150" r="6" fill="#7A1926" />
+                <circle cx="182" cy="162" r="5" fill="#D4B475" />
+                <circle cx="116" cy="222" r="6.5" fill="#D4B475" />
+                <circle cx="198" cy="226" r="7" fill="#7A1926" />
+                <circle cx="152" cy="264" r="6" fill="#EFE0BE" />
+                <circle cx="102" cy="296" r="7.5" fill="#7A1926" />
+                <circle cx="216" cy="304" r="6.5" fill="#D4B475" />
+                <circle cx="132" cy="336" r="6" fill="#D4B475" />
+                <circle cx="188" cy="338" r="7" fill="#7A1926" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANIME.JS HOLLY & RIBBON FILIGREE DIVIDER -->
+    <div class="container filigree-wrap" aria-hidden="true">
+      <svg class="filigree-divider" viewBox="0 0 900 56">
+        <path class="filigree-path" d="M20 28 C160 28 240 12 360 28 C410 34 430 42 450 28 C470 14 490 22 540 28 C660 44 740 28 880 28" />
+        <path class="filigree-path" d="M450 10 L460 28 L450 46 L440 28 Z" />
+        <circle cx="422" cy="28" r="3" fill="#7A1926" stroke="#D4B475" stroke-width="1" />
+        <circle cx="478" cy="28" r="3" fill="#7A1926" stroke="#D4B475" stroke-width="1" />
+      </svg>
+    </div>
+
+    <!-- SPECIAL MESSAGE & MIDNIGHT-LOCKED CANVA AMPAO -->
+    <section id="surprise" class="surprise section" aria-labelledby="surprise-heading">
+      <div class="container">
+        <div class="surprise-card">
+          <!-- Anime.js Corner Filigree -->
+          <svg class="corner-flourish corner-tl" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="filigree-path" d="M4 60 V12 Q4 4 12 4 H60" />
+          </svg>
+          <svg class="corner-flourish corner-tr" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="filigree-path" d="M4 4 H52 Q60 4 60 12 V60" />
+          </svg>
+          <svg class="corner-flourish corner-bl" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="filigree-path" d="M4 4 V52 Q4 60 12 60 H60" />
+          </svg>
+          <svg class="corner-flourish corner-br" viewBox="0 0 64 64" aria-hidden="true">
+            <path class="filigree-path" d="M60 4 V52 Q60 60 52 60 H4" />
+          </svg>
+
+          <div class="surprise-layout">
+            <div class="surprise-art" data-parallax="0.3">
+              <div class="beagle-medallion">
+                <img
+                  src="./assets/images/santa-beagle.png"
+                  alt="Hand-inked Santa beagle carrying a sack of Christmas gifts"
+                  class="surprise-beagle-img"
+                  loading="lazy"
+                />
+              </div>
+              <img
+                src="./assets/images/gift-envelope.png"
+                alt=""
+                class="surprise-envelope-float"
+                aria-hidden="true"
+                loading="lazy"
+              />
+            </div>
+
+            <div class="surprise-content">
+              <div class="section-accent-row">
+                <div id="lottie-surprise-star" class="lottie-slot lottie-star" aria-hidden="true">
+                  <svg class="lottie-fallback-svg" viewBox="0 0 48 48" width="34" height="34">
+                    <path d="M24 3 L29 18 L45 24 L29 30 L24 45 L19 30 L3 24 L19 18 Z" fill="#D4B475"/>
+                  </svg>
+                </div>
+              </div>
+
+              <h2 id="surprise-heading" class="surprise-title">
+                A little something special, made just for you.
+              </h2>
+
+              <!-- Single Midnight-Locked Luxury Red Ampao -->
+              <div class="ampao-wrap">
+                <button
+                  id="ampao-btn"
+                  class="ampao-btn is-locked"
+                  type="button"
+                  aria-expanded="false"
+                  aria-describedby="ampao-countdown-inline"
+                >
+                  <span class="ampao-envelope" aria-hidden="true">
+                    <span class="ampao-back"></span>
+
+                    <span class="ampao-letter-card">
+                      <span class="ampao-card-eyebrow">Merry Christmas</span>
+                      <span class="ampao-card-rule"></span>
+                    </span>
+
+                    <span class="ampao-pocket">
+                      <span class="ampao-pocket-trim"></span>
+                    </span>
+
+                    <span class="ampao-flap"></span>
+
+                    <span class="ampao-seal">
+                      <svg class="seal-icon seal-icon-lock" viewBox="0 0 24 24" width="22" height="22">
+                        <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="12" cy="16" r="1.4" fill="currentColor" />
+                      </svg>
+                      <svg class="seal-icon seal-icon-unlock" viewBox="0 0 24 24" width="22" height="22">
+                        <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </span>
+
+                  <span class="ampao-meta">
+                    <span id="ampao-action-label" class="ampao-action-label">
+                      Sealed until 12:00 AM
+                    </span>
+                    <span class="ampao-status-row">
+                      <span id="lottie-gift-sparkle" class="lottie-slot lottie-sparkle-sm" aria-hidden="true">
+                        <svg class="lottie-fallback-svg" viewBox="0 0 48 48" width="20" height="20">
+                          <path d="M24 4 L28 20 L44 24 L28 28 L24 44 L20 28 L4 24 L20 20 Z" fill="#EFE0BE"/>
+                        </svg>
+                      </span>
+                      <span id="ampao-countdown-inline" class="ampao-countdown-inline">
+                        --
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </div>
+
+              <!-- Locked reminder / Transition & Popup-blocker fallback banner -->
+              <div id="canva-status-banner" class="canva-status-banner" role="status" aria-live="polite" hidden>
+                <p id="canva-status-text">Unlocks at 12:00 AM Midnight.</p>
+                <a
+                  id="canva-fallback-link"
+                  class="canva-fallback-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  hidden
+                >
+                  Open surprise →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating / Docked Music Player -->
+  <aside
+    id="music-player"
+    class="music-player"
+    role="region"
+    aria-label="Background Christmas Music Player"
+  >
+    <button
+      id="music-toggle-btn"
+      class="music-toggle-btn"
+      type="button"
+      aria-pressed="false"
+      aria-label="Play Christmas Won't Be the Same Without You"
+    >
+      <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M8 5v14l11-7z" fill="currentColor" />
+      </svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
+      </svg>
+    </button>
+
+    <div class="music-meta">
+      <p class="music-title">Christmas Won't Be the Same Without You</p>
+      <p id="music-state" class="music-state">Paused</p>
+    </div>
+
+    <div class="music-visualizer" aria-hidden="true">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </div>
+  </aside>
+
+  <!-- Warm Romantic Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-holly" aria-hidden="true">✦</p>
+      <p class="footer-line">Merry Christmas · 2026</p>
+    </div>
+  </footer>
+
+  <!-- Main ES Module Entry Point -->
+  <script type="module" src="./js/script.js"></script>
+</body>
+</html>
