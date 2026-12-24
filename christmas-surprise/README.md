@@ -2,21 +2,23 @@
 
 A bespoke, romantic, luxury Christmas surprise website crafted with **HTML5, CSS3, and Vanilla JavaScript (ES6+)** — paired with the approved 10-slide interactive Canva keepsake deck.
 
-## Live Canva Keepsake Link & Midnight Ampao Unlock
-- **Shareable View Link:** `https://www.canva.com/d/66bMTJZTZui94w_`
-- **Edit Link:** `https://www.canva.com/d/fFhBA3T7iu4lXYM`
+## Live Deployed Site & Canva Keepsake Link
+- **Live Website (GitHub Pages):** `https://wykernz.github.io/Animations/christmas-surprise/`
+- **Preview Unlocked:** `https://wykernz.github.io/Animations/christmas-surprise/?unlock=1`
+- **Shareable Canva View Link:** `https://www.canva.com/d/ldsBx4axdXA5Cvm`
+- **Edit Link:** `https://www.canva.com/d/T4RHNBe69GxutLB`
 - **Design ID:** `DAHenbrJIz8`
 
 The page features **one sealed crimson Christmas Ampao** inside the Santa Beagle keepsake card. It stays locked until **12:00 AM Midnight on Christmas Day (December 25, 00:00)**, ticking down live and automatically unlocking the moment midnight arrives.
 
 To preview and test the unlocked unwrapping animation before midnight, append `?unlock=1` to the URL:
 ```text
-http://localhost:4173/?unlock=1
+https://wykernz.github.io/Animations/christmas-surprise/?unlock=1
 ```
 
 To swap the link later, update `CANVA_LINK` at the very top of `js/script.js`:
 ```js
-const CANVA_LINK = "https://www.canva.com/d/66bMTJZTZui94w_";
+const CANVA_LINK = "https://www.canva.com/d/ldsBx4axdXA5Cvm";
 ```
 
 ## Replacing the Background Music
