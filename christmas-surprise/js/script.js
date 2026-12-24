@@ -3,7 +3,7 @@
  * Single source of truth for the luxury Christmas surprise experience.
  */
 
-const CANVA_LINK = "https://www.canva.com/d/ldsBx4axdXA5Cvm";
+const CANVA_LINK = "https://canva.link/6rz24xzgtacsk21";
 const UNLOCK_PREVIEW = new URLSearchParams(window.location.search).get("unlock") === "1";
 
 import { createParticleSystem } from "./particles.js";

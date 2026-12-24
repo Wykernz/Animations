@@ -5,7 +5,7 @@ A bespoke, romantic, luxury Christmas surprise website crafted with **HTML5, CSS
 ## Live Deployed Site & Canva Keepsake Link
 - **Live Website (GitHub Pages):** `https://wykernz.github.io/Animations/christmas-surprise/`
 - **Preview Unlocked:** `https://wykernz.github.io/Animations/christmas-surprise/?unlock=1`
-- **Shareable Canva View Link:** `https://www.canva.com/d/ldsBx4axdXA5Cvm`
+- **Shareable Public View Link (No sign-in required):** `https://canva.link/6rz24xzgtacsk21`
 - **Edit Link:** `https://www.canva.com/d/T4RHNBe69GxutLB`
 - **Design ID:** `DAHenbrJIz8`
 
@@ -18,7 +18,7 @@ https://wykernz.github.io/Animations/christmas-surprise/?unlock=1
 
 To swap the link later, update `CANVA_LINK` at the very top of `js/script.js`:
 ```js
-const CANVA_LINK = "https://www.canva.com/d/ldsBx4axdXA5Cvm";
+const CANVA_LINK = "https://canva.link/6rz24xzgtacsk21";
 ```
 
 ## Replacing the Background Music
